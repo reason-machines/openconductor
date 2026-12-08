@@ -3,6 +3,9 @@ name: workspace-tests
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   workspace:
     name: Workspace lifecycle tests (rustc --test)
