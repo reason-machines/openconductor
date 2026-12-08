@@ -17,11 +17,20 @@ export async function startViteFixture({
   let cacheDir;
   let vite;
   let closing;
+  const pendingRequestMaps = () => {
+    if (!vite) return [];
+    const maps = [];
+    if (vite._pendingRequests instanceof Map) maps.push(vite._pendingRequests);
+    for (const env of Object.values(vite.environments ?? {})) {
+      if (env?._pendingRequests instanceof Map) maps.push(env._pendingRequests);
+    }
+    return maps;
+  };
   const close = () => {
     diagnostic?.(`close requested ${cacheDir}: ${JSON.stringify({
       listening: http.listening,
       hmrClients: vite?.ws.clients.size ?? 0,
-      pendingRequests: vite ? [...vite._pendingRequests.keys()] : [],
+      pendingRequests: pendingRequestMaps().flatMap((map) => [...map.keys()]),
     })}`);
     return closing ??= (async () => {
       const stopped = new Promise((resolve, reject) => {
@@ -34,10 +43,12 @@ export async function startViteFixture({
         http.closeAllConnections();
       });
       const results = await Promise.allSettled([stopped, (async () => {
-        // Vite 5 can strand cold optimizer loads when close cancels their crawl.
+        // Vite can strand cold optimizer loads when close cancels their crawl.
         diagnostic?.(`pending transforms ${cacheDir}: started`);
-        while (vite?._pendingRequests.size) {
-          await Promise.allSettled([...vite._pendingRequests.values()].map((pending) => pending.request));
+        for (;;) {
+          const pending = pendingRequestMaps().flatMap((map) => [...map.values()]);
+          if (!pending.length) break;
+          await Promise.allSettled(pending.map((item) => item.request));
         }
         diagnostic?.(`pending transforms ${cacheDir}: completed`);
         diagnostic?.(`Vite close ${cacheDir}: started`);
