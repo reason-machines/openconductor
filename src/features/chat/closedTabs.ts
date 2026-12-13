@@ -19,17 +19,6 @@ export type ClosedTab = { kind: "chat"; tab: ReviewTab; index: number } | { kind
 
 const closed = new Map<string, ClosedTab[]>();
 const viewed = new Map<string, string[]>();
-const reopenListeners = new Set<() => void>();
-
-/** The palette requests restoration through the active workspace view. */
-export function onReopenClosedTabRequest(listener: () => void): () => void {
-  reopenListeners.add(listener);
-  return () => reopenListeners.delete(listener);
-}
-export function requestReopenClosedTab(): void {
-  for (const listener of [...reopenListeners]) listener();
-}
-
 /** Remember a closed tab of `workspaceId`, newest first, keeping at most 20. */
 export function pushClosedTab(workspaceId: string, tab: ClosedTab): void {
   const prior = closed.get(workspaceId) ?? [];

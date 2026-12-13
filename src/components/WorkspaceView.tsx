@@ -49,7 +49,7 @@ import { ChatModelPicker } from "../features/chat/ChatModelPicker.tsx";
 import { ChatEmptyState } from "../features/chat/ChatEmptyState.tsx";
 import { NewChatButton } from "../features/chat/NewChatButton.tsx";
 import { atTabLimit, tabLimitToast } from "../features/chat/chatTabs.ts";
-import { chatAfterClose, onReopenClosedTabRequest, popClosedTab, pushClosedTab, recordViewedChat } from "../features/chat/closedTabs.ts";
+import { chatAfterClose, popClosedTab, pushClosedTab, recordViewedChat } from "../features/chat/closedTabs.ts";
 import { lastUserMessageAt, type OtherChat } from "../features/chat/chatEmptyState.ts";
 import { AGENT_NAMES, commandSet, isKnownCommand, parseSlashCommand, type ComposerAgent } from "../features/chat/slashCommands.ts";
 import { useAgentCommands } from "../features/chat/slashCompletions.ts";
@@ -1533,7 +1533,11 @@ export function WorkspaceView({ repo, workspace, sections, dispatch, notify, onN
     if (tab?.kind === "chat") reviews.reopen(tab.tab, tab.index);
     else if (tab?.kind === "diff") openDiffTab();
   }, [workspace.id, reviews.reopen, openDiffTab, transcriptChats]);
-  useEffect(() => onReopenClosedTabRequest(reopenClosedTab), [reopenClosedTab]);
+  useEffect(() => {
+    const listener = () => reopenClosedTab();
+    window.addEventListener("app:reopenClosedTab", listener);
+    return () => window.removeEventListener("app:reopenClosedTab", listener);
+  }, [reopenClosedTab]);
   useKeybindings(
     {
       "nav.reopenTab": reopenClosedTab,

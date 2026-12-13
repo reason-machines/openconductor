@@ -82,7 +82,6 @@ import { changeZoom, rememberSettings, toggleTheme } from "./settings/useSetting
 import { applyAppearance } from "./settings/appearance";
 import { errorText, getSettings } from "./settings/api";
 import { KeyboardShortcutsDialog } from "./components/KeyboardShortcutsDialog";
-import { requestReopenClosedTab } from "./features/chat/closedTabs.ts";
 import { listen } from "@tauri-apps/api/event";
 import { useNavHistory } from "./state/useNavHistory";
 import { useWorkspaceDeepLinks } from "./workspace/useWorkspaceDeepLinks";
@@ -481,7 +480,7 @@ export default function App() {
     sendFeedback: () => setFeedbackOpen(true),
     submitPrompt: () => setSubmitPromptOpen(true),
     showShortcuts: () => setShortcutsOpen(true),
-    reopenClosedTab: requestReopenClosedTab,
+    reopenClosedTab: () => window.dispatchEvent(new Event("app:reopenClosedTab")),
     openChangelog: () => void openUrl(CHANGELOG_URL),
     openSettings: () => navigateSettings({ scope: "user", page: "general" }),
     openDocs: () => void openUrl(DOCS_URL),
