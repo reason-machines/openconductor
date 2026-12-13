@@ -1268,6 +1268,6 @@ test("manual Diff close still records a reopenable Diff tab", async () => {
     view.manual();
     assert.deepEqual(view.snapshot(), { tab: "chat", open: false });
     assert.equal(view.closeCalls(), 0);
-    assert.deepEqual(view.closedHistory, [{ workspaceId: "fixture-owner", tab: { kind: "diff" } }]);
+    assert.deepEqual(view.closedHistory, [{ workspaceId: "fixture-owner", tab: { kind: "diff", index: 0 } }]);
   } finally { view.close(); }
 });

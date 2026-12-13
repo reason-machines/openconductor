@@ -53,6 +53,7 @@ export interface PaletteCommands {
   sendFeedback: () => void;
   submitPrompt: () => void;
   showShortcuts: () => void;
+  reopenClosedTab?: () => void;
   openChangelog: () => void;
   openSettings: () => void;
   openDocs: () => void;
@@ -164,6 +165,7 @@ export function PaletteHost({ state, collapsedSections, dispatch, onOpenDialog, 
     "send-feedback": commands.sendFeedback,
     "submit-prompt": commands.submitPrompt,
     "show-shortcuts": commands.showShortcuts,
+    "reopen-closed-tab": () => commands.reopenClosedTab?.(),
     "open-changelog": commands.openChangelog,
     settings: commands.openSettings,
     "open-docs": commands.openDocs,

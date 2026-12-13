@@ -10,26 +10,58 @@
 import type { ReviewTab } from "../diff/ReviewButton.tsx";
 
 /** Conductor's `QOt`. */
-export const CLOSED_TAB_LIMIT = 10;
+export const CLOSED_TAB_LIMIT = 20;
 /** Conductor's `JOt`. */
 export const VIEW_HISTORY_LIMIT = 20;
 
 /** A tab ⌘⇧T can bring back: a chat tab, or the "All changes" tab (Conductor's file tab). */
-export type ClosedTab = { kind: "chat"; tab: ReviewTab } | { kind: "diff" };
+export type ClosedTab = { kind: "chat"; tab: ReviewTab; index: number } | { kind: "diff"; index: number };
 
 const closed = new Map<string, ClosedTab[]>();
 const viewed = new Map<string, string[]>();
+const reopenListeners = new Set<() => void>();
 
-/** Remember a closed tab of `workspaceId`, newest first, keeping at most 10. */
+/** The palette requests restoration through the active workspace view. */
+export function onReopenClosedTabRequest(listener: () => void): () => void {
+  reopenListeners.add(listener);
+  return () => reopenListeners.delete(listener);
+}
+export function requestReopenClosedTab(): void {
+  for (const listener of [...reopenListeners]) listener();
+}
+
+/** Remember a closed tab of `workspaceId`, newest first, keeping at most 20. */
 export function pushClosedTab(workspaceId: string, tab: ClosedTab): void {
-  closed.set(workspaceId, [tab, ...(closed.get(workspaceId) ?? [])].slice(0, CLOSED_TAB_LIMIT));
+  const prior = closed.get(workspaceId) ?? [];
+  const identity = tab.kind === "chat" ? tab.tab.chatId : "diff";
+  const next = prior.filter((entry) => (entry.kind === "chat" ? entry.tab.chatId : "diff") !== identity);
+  closed.set(workspaceId, [tab, ...next].slice(0, CLOSED_TAB_LIMIT));
+}
+
+/** Remove an entry when its target is opened by another route. */
+export function forgetClosedChat(workspaceId: string, chatId: string): void {
+  closed.set(workspaceId, (closed.get(workspaceId) ?? []).filter((tab) => tab.kind !== "chat" || tab.tab.chatId !== chatId));
 }
 
 /** Take the newest closed tab of `workspaceId`, if any. */
-export function popClosedTab(workspaceId: string): ClosedTab | undefined {
-  const [top, ...rest] = closed.get(workspaceId) ?? [];
-  closed.set(workspaceId, rest);
-  return top;
+export function popClosedTab(workspaceId: string, canRestore: (tab: ClosedTab) => boolean = () => true): ClosedTab | undefined {
+  const history = closed.get(workspaceId) ?? [];
+  while (history.length) {
+    const tab = history.shift()!;
+    if (canRestore(tab)) {
+      closed.set(workspaceId, history);
+      return tab;
+    }
+  }
+  closed.set(workspaceId, []);
+  return undefined;
+}
+
+/** Insert at the prior strip position, clamped to the current strip bounds. */
+export function insertAtIndex<T>(items: readonly T[], item: T, index: number): T[] {
+  const next = [...items];
+  next.splice(Math.max(0, Math.min(index, next.length)), 0, item);
+  return next;
 }
 
 /** Note that chat `chatId` of `workspaceId` is on screen. */

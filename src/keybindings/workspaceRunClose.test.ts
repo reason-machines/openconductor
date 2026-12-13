@@ -57,6 +57,7 @@ function fixture(surface: Surface, activeTab = "diff") {
     closeReview: (id: string) => effects.push(`chat:${id}`),
     closeTab: (_workspace: string, id: string) => effects.push(`terminal:${id}`),
     popClosedTab: () => { effects.push("reopen"); return undefined; },
+    reopenClosedTab: () => { effects.push("reopen"); },
     reviews: { reopen: () => effects.push("reopen-chat") }, openDiffTab: () => effects.push("reopen-diff"),
   });
   const press = (key = "w", shiftKey = false, dialog: string | null = null) => {

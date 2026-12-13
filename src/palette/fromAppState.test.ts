@@ -298,11 +298,13 @@ test("the All tab lists Conductor's Actions and Navigation commands in its order
     "Send feedback",
     "Submit a prompt",
     "Show keyboard shortcuts",
+    "Reopen closed tab",
     "Open changelog",
   ]);
   assert.deepEqual(titles("navigation"), ["Go to next unread", "Settings", "Home", "View archived workspaces", "Open documentation"]);
   const binding = new Map(PALETTE_ACTIONS.map((a) => [a.id, a.bindingId ?? a.hint]));
   assert.equal(binding.get("toggle-zen-mode"), "view.toggleZenMode");
+  assert.equal(binding.get("reopen-closed-tab"), "nav.reopenTab");
   assert.equal(binding.get("add-project"), "nav.addRepository");
   assert.equal(binding.get("settings"), "⌘,");
   assert.equal(binding.get("submit-prompt"), undefined);
