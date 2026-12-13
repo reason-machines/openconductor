@@ -1248,7 +1248,7 @@ export function WorkspaceView({ repo, workspace, sections, dispatch, notify, onN
     setMainTab("diff");
   }, []);
   const closeDiffTab = () => {
-    pushClosedTab(workspace.id, { kind: "diff" });
+    pushClosedTab(workspace.id, { kind: "diff", index: 0 });
     setDiffOpen(false);
     if (!centerPanel.enabled) setMainTab("chat");
   };
@@ -1415,7 +1415,7 @@ export function WorkspaceView({ repo, workspace, sections, dispatch, notify, onN
     clearManuallyUnread(chatId);
     const tab = reviews.tabs.find((r) => r.chatId === chatId);
     if (tab) {
-      pushClosedTab(workspace.id, { kind: "chat", tab });
+      pushClosedTab(workspace.id, { kind: "chat", tab, index: reviews.tabs.findIndex((item) => item.chatId === chatId) });
       retainTranscriptChats();
     }
     reviews.close(chatId);
@@ -1528,13 +1528,19 @@ export function WorkspaceView({ repo, workspace, sections, dispatch, notify, onN
       else if (activeTab !== "chat") closeReview(activeTab);
     },
   });
+  const reopenClosedTab = useCallback(() => {
+    const tab = popClosedTab(workspace.id, (candidate) => candidate.kind === "diff" || transcriptChats.some((chat) => chat.id === candidate.tab.chatId));
+    if (tab?.kind === "chat") reviews.reopen(tab.tab, tab.index);
+    else if (tab?.kind === "diff") openDiffTab();
+  }, [workspace.id, reviews.reopen, openDiffTab, transcriptChats]);
+  useEffect(() => {
+    const listener = () => reopenClosedTab();
+    window.addEventListener("app:reopenClosedTab", listener);
+    return () => window.removeEventListener("app:reopenClosedTab", listener);
+  }, [reopenClosedTab]);
   useKeybindings(
     {
-      "nav.reopenTab": () => {
-        const tab = popClosedTab(workspace.id);
-        if (tab?.kind === "chat") reviews.reopen(tab.tab);
-        else if (tab?.kind === "diff") openDiffTab();
-      },
+      "nav.reopenTab": reopenClosedTab,
     },
     { enableOnTerminalFocus: false },
   );

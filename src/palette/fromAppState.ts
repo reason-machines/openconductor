@@ -108,6 +108,7 @@ export const PALETTE_ACTIONS: readonly ActionEntry[] = [
   { id: "send-feedback", title: "Send feedback", group: "actions", bindingId: "sendFeedback", icon: "message", keywords: ["send", "feedback", "report", "issue"] },
   { id: "submit-prompt", title: "Submit a prompt", group: "actions", icon: "message", keywords: ["submit", "prompt", "request", "feature", "idea"] },
   { id: "show-shortcuts", title: "Show keyboard shortcuts", group: "actions", bindingId: "openKeyboardShortcuts", icon: "keyboard", keywords: ["show", "keyboard", "shortcuts", "keys", "hotkeys"] },
+  { id: "reopen-closed-tab", title: "Reopen closed tab", group: "actions", bindingId: "nav.reopenTab", icon: "keyboard", keywords: ["reopen", "restore", "closed", "tab"] },
   { id: "open-changelog", title: "Open changelog", group: "actions", icon: "book", keywords: ["open", "changelog", "change", "log", "release", "notes", "updates", "version"] },
   // Navigation. Go to next unread comes first, only while something is unread (renderApp @10,916,846).
   { id: "go-to-next-unread", title: "Go to next unread", group: "navigation", bindingId: "chat.nextAttention", icon: "chevron-right", keywords: ["go", "to", "next", "unread", "attention", "chat", "session"] },

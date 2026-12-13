@@ -480,6 +480,7 @@ export default function App() {
     sendFeedback: () => setFeedbackOpen(true),
     submitPrompt: () => setSubmitPromptOpen(true),
     showShortcuts: () => setShortcutsOpen(true),
+    reopenClosedTab: () => window.dispatchEvent(new Event("app:reopenClosedTab")),
     openChangelog: () => void openUrl(CHANGELOG_URL),
     openSettings: () => navigateSettings({ scope: "user", page: "general" }),
     openDocs: () => void openUrl(DOCS_URL),

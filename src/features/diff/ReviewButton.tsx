@@ -21,6 +21,7 @@ import type { PromptAttachment } from "../chat/reason.ts";
 import { buildReviewPrompt, type ConfigChoice, REVIEW_ATTACHMENT, REVIEW_MESSAGE, reviewDraft, reviewModel, reviewTabTitle } from "./review.ts";
 import { repoReviewPrompt } from "./reviewApi.ts";
 import { repoSettingsEffective } from "../../settings/repoSettings.ts";
+import { forgetClosedChat, insertAtIndex } from "../chat/closedTabs.ts";
 import { chatTabWrites, restoredChatTabs, setOpenReviewChats, setPrimaryChatId } from "../../state/openChat.ts";
 import { inTauri } from "../../backend.ts";
 import { invoke } from "@tauri-apps/api/core";
@@ -89,6 +90,7 @@ export function useReviewChats(repo: Repo, workspace: Workspace, onOpen: (chatId
         }
       }
       tabsByWorkspace.set(workspace.id, next);
+      for (const tab of next) forgetClosedChat(workspace.id, tab.chatId);
       // Unread and Go to next unread count a review chat only while its tab is open.
       setOpenReviewChats(workspace.id, next.map((t) => t.chatId));
       setTabs(next);
@@ -163,11 +165,12 @@ export function useReviewChats(repo: Repo, workspace: Workspace, onOpen: (chatId
     }
   }, [workspace.id, save, onOpen]);
 
-  /** ⌘⇧T: put a closed chat tab back at the end of the strip and show it. */
+  /** ⌘⇧T: put a closed chat back at its former position and show it. */
   const reopen = useCallback(
-    (tab: ReviewTab) => {
+    (tab: ReviewTab, index?: number) => {
       showChat(tab.chatId);
-      save([...currentTabs(workspace.id).filter((t) => t.chatId !== tab.chatId), tab]);
+      const current = currentTabs(workspace.id).filter((t) => t.chatId !== tab.chatId);
+      save(insertAtIndex(current, tab, index ?? current.length));
       onOpen(tab.chatId);
     },
     [workspace.id, save, onOpen],
