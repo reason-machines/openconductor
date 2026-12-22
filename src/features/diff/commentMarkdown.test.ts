@@ -29,3 +29,9 @@ test("raw HTML from GitHub renders through the sanitizer: details/sub/sup/img st
   assert.match(out, /<img src="https:\/\/example.com\/a.png"\/>/);
   assert.doesNotMatch(out, /script|onerror|javascript:/);
 });
+
+test("raw HTML with two low surrogates renders instead of throwing (GHSA-wp8c-jm64-5g84)", () => {
+  assert.equal(html("<div>a\uDC00\uDC00b</div>"), '<div class="md oc-md"><div>a\uDC00\uDC00b</div></div>');
+  // parse5 8 under hast-util-raw 9.1 (an override) stops the throw but drops this text.
+  assert.equal(html("<h2>unclosed"), '<div class="md oc-md"><h2>unclosed</h2></div>');
+});
