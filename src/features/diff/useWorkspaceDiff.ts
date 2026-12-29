@@ -115,8 +115,11 @@ export function useWorkspaceDiff({ workspaceId, worktree, target: { branch, remo
         },
         (e: unknown) => {
           if (quiet) return;
-          loaded.delete(key);
-          if (keyRef.current === key) setState({ key, load: { state: "error", message: String(e) } });
+          // A list already loaded for this key stays on screen; the failure is only
+          // shown when there is nothing cached to show instead (Conductor keeps it too).
+          const files = loaded.get(key);
+          if (keyRef.current !== key) return;
+          setState({ key, load: files ? { state: "ready", files } : { state: "error", message: String(e) } });
         },
       );
     },
